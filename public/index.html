@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GYMVERSE</title>
+<style>
+:root{--bg:#f2f3f7;--card:#fff;--ink:#111418;--dim:#6b7280;--line:#e5e7eb;--blue:#1d83ea;--red:#e5484d;--soft:#eef0f4;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#000;--card:#141416;--ink:#f4f4f5;--dim:#9ca3af;--line:#2a2a2e;--soft:#222226;color-scheme:dark}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif;padding-bottom:90px}
+button,input,select{font:inherit;color:inherit}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;background:var(--card);border-bottom:1px solid var(--line);font-size:19px}
+main{max-width:640px;margin:auto;padding:0 12px}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:5;display:flex;background:var(--card);border-top:1px solid var(--line)}
+nav button{flex:1;background:none;border:0;padding:8px 2px 12px;font-size:11px;font-weight:600;color:var(--dim);cursor:pointer}
+nav button span{display:block;font-size:20px}nav button.on{color:var(--blue)}
+.card{background:var(--card);border-radius:14px;padding:16px;margin:12px 0}
+h2{font-size:18px;margin:14px 0 8px}h2:first-child{margin-top:0}h3{font-size:14px;margin:14px 0 4px;color:var(--dim)}
+.btn{background:var(--blue);color:#fff;border:0;border-radius:10px;padding:9px 16px;font-size:14px;font-weight:600;cursor:pointer}
+.btn.alt{background:var(--soft);color:var(--ink)}.btn:disabled{opacity:.5}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:8px 0}
+label{flex:1 1 120px;color:var(--dim);font-size:13px}
+input,select{display:block;width:100%;min-width:0;background:var(--soft);border:0;border-radius:10px;padding:10px;color:var(--ink)}
+input[type=checkbox]{display:inline;width:auto;margin-right:6px}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--blue)}
+.bar{height:7px;background:var(--soft);border-radius:8px;margin:3px 0 10px;overflow:hidden}.bar i{display:block;height:100%;background:var(--blue)}.bar i.over{background:var(--red)}
+.big{font-size:34px;font-weight:700;line-height:1.1}
+.ring{width:190px;height:190px;border-radius:50%;margin:8px auto 16px;display:grid;place-items:center;background:conic-gradient(var(--c) calc(var(--p)*1%),var(--soft) 0)}
+.ring>div{width:164px;height:164px;border-radius:50%;background:var(--card);display:grid;place-content:center;text-align:center}
+.item{display:flex;gap:10px;align-items:center;border-top:1px solid var(--line);padding:10px 0}.item>div{flex:1;min-width:0;overflow-wrap:anywhere}
+.item small,.note{display:block;color:var(--dim);font-size:13px}.item img{width:48px;height:48px;object-fit:cover;border-radius:8px}
+.x{background:none;border:0;color:var(--red);cursor:pointer;padding:4px 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:0 14px}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center;font-size:12px}.week div{background:var(--soft);border-radius:8px;padding:6px 0}
+.week .w{background:var(--blue);color:#fff}.week .r{background:#30a46c;color:#fff}
+svg{width:100%;height:auto}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.chips button{background:var(--soft);border:0;border-radius:20px;padding:7px 12px;cursor:pointer}
+.msg{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--soft);border-radius:14px;padding:10px 12px;margin:8px 0}
+.msg.me{background:var(--blue);color:#fff;margin-left:36px}.msg.act{background:none;border:1px solid var(--line);font-size:13px}
+.ava{width:44px;height:44px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:700;font-size:19px;flex:none}
+.who{display:flex;gap:12px;align-items:center;cursor:pointer;background:none;border:0;text-align:left;min-width:0;overflow-wrap:anywhere}
+.who small{display:block;color:var(--dim);font-size:13px}
+.media{display:block;width:100%;max-height:70vh;object-fit:contain;border-radius:10px;background:#000}
+.chips button.on{background:var(--blue);color:#fff}
+.ava{object-fit:cover}.ava.lg{width:76px;height:76px;font-size:30px}
+.filebtn{flex:0 0 auto;color:var(--ink)}.filebtn input{position:absolute;opacity:0;width:1px;height:1px}.filebtn:focus-within{outline:2px solid var(--blue)}
+.gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin:8px 0}.gallery button{position:relative;aspect-ratio:1;border:0;background:var(--soft);cursor:pointer;overflow:hidden}
+.gallery img,.gallery video{width:100%;height:100%;object-fit:cover;pointer-events:none}.gallery span{position:absolute;top:4px;right:6px;color:#fff;text-shadow:0 0 4px #000}
+[hidden]{display:none!important}
+.avabtn{position:relative;background:none;border:0;padding:0;cursor:pointer;flex:none}.avabtn i{position:absolute;right:-2px;bottom:-2px;font-style:normal;font-size:13px;background:var(--card);border-radius:50%;padding:2px 4px}
+.good{color:#178a50}.bad{color:var(--red)}.item small.good{color:#178a50}.item small.bad{color:var(--red)}.bar i.ok{background:#30a46c}
+summary{cursor:pointer;font-weight:600;padding:8px 0}
+.dots{margin-left:auto;background:none;border:0;font-size:24px;padding:4px 10px;cursor:pointer;flex:none}
+#menu{position:fixed;inset:0;z-index:7}.shade{position:absolute;inset:0;width:100%;background:#0009;border:0}
+.drawer{position:absolute;left:0;right:0;bottom:0;background:var(--card);border-radius:18px 18px 0 0;padding:10px 16px 24px;max-height:85vh;overflow:auto}
+.drawer button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:15px 4px;font-size:16px;cursor:pointer}.drawer .bad{color:var(--red)}
+.btn.wide{display:block;width:100%;margin-top:8px;padding:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.ptabs{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line)}.ptabs button{background:none;border:0;border-bottom:2px solid transparent;padding:10px;color:var(--dim);cursor:pointer}.ptabs button.on{color:var(--ink);border-color:var(--ink)}
+.gallery .add{font-size:34px;color:var(--dim)}
+#sheet{position:fixed;inset:0;z-index:8;background:var(--card);display:flex;flex-direction:column;gap:10px;padding:0 12px 16px;overflow:auto}#sheet[hidden]{display:none}
+.shead{display:flex;justify-content:space-between;align-items:center;padding:12px 0}.shead button{background:none;border:0;font-size:18px;cursor:pointer}.shead .go{color:var(--blue);font-weight:700}
+.stage{flex:1;min-height:240px;background:#000;border-radius:10px;position:relative}.stage img,.stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);;text-align:center;margin:12px 0}.stats b{display:block;font-size:20px}.stats div{font-size:12px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#msg{position:fixed;bottom:80px;left:50%;translate:-50% 0;background:var(--ink);color:var(--card);border-radius:10px;padding:8px 14px;z-index:9;width:max-content;max-width:90%}#msg:empty{display:none}
+</style>
+</head>
+<body>
+<header><b>GYMVERSE</b><button class="btn" id="signup" disabled>Loading…</button></header>
+<nav id="nav"></nav>
+<main>
+<div class="note" id="where" style="margin-top:6px"></div>
+<div id="view" class="card">Powering up…</div>
+</main>
+<div id="msg" role="status"></div>
+<input type="file" id="gallery" accept="image/*,video/mp4,video/webm" hidden>
+<input type="file" id="pp" accept="image/*" hidden>
+<input type="file" id="cam" accept="image/*" capture="environment" hidden>
+<input type="file" id="photo" accept="image/*" hidden>
+<div id="menu" hidden></div>
+<div id="sheet" role="dialog" aria-label="New post" hidden></div>
+<script src="/shim.js"></script>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),num=v=>Math.max(0,+v||0),r=v=>Math.round(v);
+// per 100 g: kcal, protein, carbs, fat, fibre, calcium mg, iron mg, vit A µg, vit C mg, vit D µg, B12 µg
+const F={
+"Oats (dry)":[389,13,66,7,10,54,4.7,0,0,0,0],"Toned milk":[60,3.2,4.8,3,0,120,0,28,0,0,.4],"Banana":[89,1.1,23,.3,2.6,5,.3,3,9,0,0],
+"Mixed seeds":[535,20,28,42,18,300,7,5,1,0,0],"Egg, whole boiled":[155,13,1.1,11,0,50,1.2,149,0,2.2,1.1],"Egg white":[52,11,.7,.2,0,7,.1,0,0,0,.1],
+"Curd":[61,3.5,4.7,3.3,0,121,.1,27,.5,.1,.4],"Hung curd":[95,9,4,5,0,150,.1,40,0,.1,.6],"Cooked rice":[130,2.7,28,.3,.4,10,.2,0,0,0,0],
+"Chapati":[297,10,55,5,8,35,3,0,0,0,0],"Dal (cooked)":[105,6.5,14,2.5,4,20,1.8,10,1,0,0],"Rajma / chole (cooked)":[140,8,22,2.5,6.5,40,2.5,2,1,0,0],
+"Vegetable sabzi":[85,2.5,9,4.5,3,45,1,120,20,0,0],"Salad":[22,1,4.5,.2,1.5,20,.5,80,15,0,0],"Roasted chana":[375,20,60,6,17,60,6,3,0,0,0],
+"Apple":[52,.3,14,.2,2.4,6,.1,3,5,0,0],"Guava":[68,2.6,14,1,5.4,18,.3,31,228,0,0],"Orange":[47,.9,12,.1,2.4,40,.1,11,53,0,0],
+"Chicken curry":[150,17,3,8,.5,15,1,30,2,.1,.3],"Chicken breast (cooked)":[165,31,0,3.6,0,15,1,6,0,.1,.3],"Fish curry":[135,15,3,7,.5,40,1,30,2,4,2],
+"Paneer":[290,18,4,22,0,480,.2,180,0,.2,1],"Soya chunks (dry)":[345,52,33,.5,13,350,20,0,0,0,0],"Peanuts":[567,26,16,49,8.5,92,4.6,0,0,0,0],"Cooking oil / ghee":[890,0,0,100,0,0,0,0,0,0,0],
+"Idli":[130,4,27,.4,1.2,15,.6,0,0,0,0],"Dosa (plain)":[168,3.9,29,3.7,1.5,15,.8,0,0,0,0],"Upma":[130,3,20,4,2,15,.8,10,1,0,0],"Poha":[130,2.6,25,2,1.5,10,1.5,5,2,0,0],
+"Sambar":[55,2.7,8,1.5,2,30,1,40,5,0,0],"Paratha (plain)":[300,7,45,10,4,30,2,0,0,0,0],"Roti / phulka":[250,8,50,2,7,30,2.5,0,0,0,0],"Jeera rice":[150,3,28,3,.6,12,.4,0,0,0,0],
+"Khichdi":[115,4,20,2,2,20,1.3,10,1,0,0],"Egg curry":[140,9,5,9.5,1,45,1.5,130,2,1.5,.8],"Omelette (2 egg)":[154,10.6,.6,12,0,60,1.8,140,0,1.5,.9],"Egg bhurji":[160,10,4,11.5,.5,50,1.6,130,1,1.5,.9],
+"Chicken biryani":[185,10,24,5.5,1,25,1.2,20,2,.2,.3],"Veg biryani":[150,3.5,25,4,1.5,25,1,30,3,0,0],"Mutton curry":[200,18,3,13,.5,20,2.2,10,2,.1,2],"Fish fry":[190,20,6,9,.3,40,1,30,0,4,2],
+"Palak paneer":[170,8,6,13,2,200,2,350,8,0,.3],"Paneer bhurji":[220,13,5,16,1,300,.5,120,2,0,.6],"Aloo sabzi":[110,2,16,4.5,2,15,.8,5,10,0,0],"Bhindi sabzi":[80,2,8,4.5,3.5,60,.8,40,12,0,0],
+"Sorakaya / lauki curry":[60,1.5,6,3.5,1.5,25,.5,10,5,0,0],"Mixed veg curry":[90,2.5,9,5,3,40,1,110,12,0,0],"Chole (cooked)":[165,8.9,27,2.6,7.6,50,2.9,2,1,0,0],"Moong dal (cooked)":[105,7,18,.4,7,28,1.4,5,1,0,0],
+"Buttermilk":[40,3.3,4.8,1,0,110,0,10,0,0,.4],"Lassi (sweet)":[100,3,15,3,0,100,0,20,0,0,.3],"Milk (full fat)":[67,3.4,4.9,4,0,120,0,46,0,0,.4],"Almonds":[579,21,22,50,12,260,3.7,0,0,0,0],
+"Walnuts":[654,15,14,65,6.7,98,2.9,1,1,0,0],"Sprouts (moong)":[62,6,10,.4,2,30,1,10,12,0,0],"Sweet potato (boiled)":[86,1.6,20,.1,3,30,.6,700,2,0,0],"Watermelon":[30,.6,7.6,.2,.4,7,.2,28,8,0,0],
+"Mango":[60,.8,15,.4,1.6,11,.2,54,36,0,0],"Papaya":[43,.5,11,.3,1.7,20,.3,47,62,0,0],"Pomegranate":[83,1.7,19,1.2,4,10,.3,0,10,0,0],"Boiled chana":[164,8.9,27,2.6,7.6,49,2.9,2,1,0,0],
+"Peanut butter":[588,25,20,50,6,49,1.7,0,0,0,0],"Bread (brown)":[250,10,45,3.5,6,100,2.5,0,0,0,0],"Corn flakes":[375,7,84,.9,3,10,10,0,0,0,1],"Samosa":[260,5,28,14,3,25,1.5,15,3,0,0]};
+const PLAN=[["Breakfast",[["Oats (dry)",60],["Toned milk",300],["Hung curd",100],["Banana",110],["Mixed seeds",15],["Egg white",100]]],
+["Lunch",[["Cooked rice",150],["Dal (cooked)",150],["Vegetable sabzi",150],["Curd",150],["Egg, whole boiled",100]]],
+["Evening snack",[["Roasted chana",30],["Apple",150],["Egg white",66]]],
+["Dinner",[["Chapati",80],["Chicken curry",200],["Salad",100]]]];
+const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const blank=()=>({food:[],workouts:[],rest:false,sleep:0,water:0});
+let manual=null,SO={public:false,diet:false,bio:'',following:[],media:[],photo:''},adding=false,opened=null,assets=null,reels=false,posting=false,panel='',reelTab=false,people=null,viewing=null,canWrite=false,C={},shot=null,shotURL='',M=[],L={},X={},sharing=false,trainer=false,team=null,DB=null,UID=null,MP=null,P=null,W={},days={},date=today(),tab='Today',store,sample=null,found=[],thumb='',ready=false;
+const plan=()=>MP?MP.meals:PLAN;
+const TABS=['Feed','Today','Plan','Training','Profile'],ICON=['🏠','🍽️','📋','🏋️','👤'];
+let tm;const say=t=>{$('#msg').textContent=t;clearTimeout(tm);tm=setTimeout(()=>$('#msg').textContent='',3500);return false};
+const queue={};
+function save(k,v){if(k.startsWith('day-'))track(k.slice(4),v);if((sharing||SO.public)&&/^(day-|weights|profile)/.test(k))shareSoon();const copy=JSON.parse(JSON.stringify(v));queue[k]=(queue[k]||Promise.resolve()).then(()=>store.set(k,copy)).catch(()=>say('Could not save. Check your connection and try again.'))}
+function track(day,d){let changed=false;
+const best=Object.create(null);for(const w of d.workouts){const key=String(w.name).trim().toLowerCase();if(!best[key]||w.kg>best[key].kg||(w.kg==best[key].kg&&w.reps>best[key].reps))best[key]=w}
+for(const key of new Set([...Object.keys(L),...Object.keys(best)])){const w=best[key],e=Object.hasOwn(L,key)?L[key]:null,old=e?.days[day];
+if(w){const now={kg:w.kg,reps:w.reps,sets:w.sets};if(JSON.stringify(old)!=JSON.stringify(now)){const t=e||(L[key]={name:w.name,days:{}});t.days[day]=now;Object.keys(t.days).sort().slice(0,-60).forEach(x=>delete t.days[x]);changed=true}}
+else if(old){delete e.days[day];if(!Object.keys(e.days).length)delete L[key];changed=true}}
+if(changed)save('lifts',L);
+const pts=(d.food.length?10:0)+(d.workouts.length?20:0)+(d.rest?10:0)+(d.water>=2?5:0)+(d.sleep>=7?5:0);
+if((X[day]||0)!==pts){if(pts)X[day]=pts;else delete X[day];save('xp',X)}}
+function level(){const total=Object.values(X).reduce((a,b)=>a+num(b),0);let streak=0;const d=new Date(today()+'T00:00:00Z'),key=()=>d.toISOString().slice(0,10);
+if(!X[key()])d.setUTCDate(d.getUTCDate()-1);while(X[key()]){streak++;d.setUTCDate(d.getUTCDate()-1)}
+return{total,lv:1+Math.floor(total/100),into:total%100,streak}}
+function report(){const ds=week().map(x=>days[x]||blank()),avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0,fed=ds.filter(d=>d.food.length);
+const wk=Object.keys(W).sort().filter(x=>x>=week()[0]),last=Object.keys(W).sort().pop();
+return{logged:fed.length,kcal:r(avg(fed.map(d=>sum(d.food)[0]))),protein:r(avg(fed.map(d=>sum(d.food)[1]))),workouts:ds.filter(d=>d.workouts.length).length,rest:ds.filter(d=>d.rest).length,
+sleep:+avg(ds.map(d=>d.sleep).filter(Boolean)).toFixed(1),water:+avg(ds.map(d=>d.water).filter(Boolean)).toFixed(1),weight:last?W[last]:0,change:wk.length>1?+(W[wk[wk.length-1]]-W[wk[0]]).toFixed(1):0}}
+const reportRows=x=>[['Days with food logged',x.logged+' / 7'],['Average calories',x.kcal+' kcal'],['Average protein',x.protein+' g'],['Workout days',x.workouts],['Rest days',x.rest],['Average sleep',x.sleep+' h'],['Average water',x.water+' L'],['Latest weight',x.weight?x.weight+' kg':'–'],['Weight change this week',(x.change>0?'+':'')+x.change+' kg']].map(([a,b])=>`<div class="item"><div>${a}</div><b>${esc(b)}</b></div>`).join('');
+let st;function shareSoon(){clearTimeout(st);st=setTimeout(pushShare,2000)}
+async function pushShare(){if(!(sharing||SO.public)||!canWrite||!P)return;try{await Promise.all(week().map(loadDay));
+if(sharing)await DB.doc('shares/'+UID).set({json:JSON.stringify({name:P.name,date:today(),report:report()})});
+if(SO.public)await DB.doc('profiles/'+UID).set({json:JSON.stringify(myCard())})}catch{say('Could not update what you share.')}}
+function myCard(){const l=level();return{name:P?P.name:'Athlete',media:SO.media,photo:SO.photo,bio:SO.bio,lv:l.lv,streak:l.streak,following:SO.following,
+days:week().reverse().map(x=>{const d=days[x]||blank(),n=sum(d.food);return{date:x,ex:d.workouts.slice(0,20).map(w=>({n:w.name,s:w.sets,r:w.reps,k:w.kg})),kcal:SO.diet?r(n[0]):0,protein:SO.diet?r(n[1]):0}}).filter(d=>d.ex.length||d.kcal)}}
+const okId=x=>/^[A-Za-z0-9_-]{8,64}$/.test(x);
+const okPhoto=x=>typeof x=='string'&&x.length<60000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(x);
+const clean=(id,j)=>({id,photo:okPhoto(j.photo)?j.photo:'',media:(Array.isArray(j.media)?j.media:[]).filter(m=>m&&okId(m.id)).slice(0,20).map(m=>({id:m.id,video:!!m.video,cap:String(m.cap||'').slice(0,150),date:String(m.date).slice(0,10)})),name:String(j.name||'Athlete').slice(0,30),bio:String(j.bio||'').slice(0,120),lv:num(j.lv),streak:num(j.streak),following:Array.isArray(j.following)?j.following.filter(x=>typeof x=='string'):[],
+days:(Array.isArray(j.days)?j.days:[]).slice(0,7).map(d=>({date:String(d?.date).slice(0,10),kcal:num(d?.kcal),protein:num(d?.protein),ex:(Array.isArray(d?.ex)?d.ex:[]).slice(0,20)}))});
+async function loadPeople(){if(!DB){people=[];return}try{const q=await DB.collection('profiles').get();people=q.docs.map(x=>{try{return clean(x.id,JSON.parse(x.data().json))}catch{return null}}).filter(Boolean)}catch{people=[];say('Could not load profiles.')}}
+const ava=(n,ph)=>okPhoto(ph)?`<img class="ava" src="${ph}" alt="">`:`<span class="ava">${esc([...n][0]||'?').toUpperCase()}</span>`;
+const person=p=>`<div class="item"><div><button class="who" data-a="view" data-i="${esc(p.id)}">${ava(p.name,p.photo)}<span><b>${esc(p.name)}</b><small>Level ${p.lv} · 🔥 ${p.streak}</small></span></button></div>${p.id==UID?'':`<button class="btn ${SO.following.includes(p.id)?'alt':''}" data-a="follow" data-i="${esc(p.id)}">${SO.following.includes(p.id)?'Following':'Follow'}</button>`}</div>`;
+const post=(p,d)=>`<div class="card"><button class="who" data-a="view" data-i="${esc(p.id)}">${ava(p.name,p.photo)}<span><b>${esc(p.name)}</b><small>${esc(d.date)}</small></span></button>
+${d.ex.map(w=>`<div class="item"><div>${esc(w?.n)}</div><span>${num(w?.s)} × ${num(w?.r)} @ ${num(w?.k)} kg</span></div>`).join('')}${d.kcal?`<div class="item"><div>🍽️ Diet</div><span>${d.kcal} kcal · ${d.protein} g protein</span></div>`:''}</div>`;
+const media=(p,m)=>`<div class="card"><div class="top"><button class="who" data-a="view" data-i="${esc(p.id)}">${ava(p.name,p.photo)}<span><b>${esc(p.name)}</b><small>${esc(m.date)}</small></span></button>${p.id==UID&&assets?`<button class="x" data-a="delpost" data-i="${m.id}">Delete</button>`:''}</div><div style="margin:8px 0">${esc(m.cap)}</div>
+${m.video?`<video class="media" src="/_blob/${m.id}" controls playsinline loop preload="metadata"></video>`:`<img class="media" src="/_blob/${m.id}" alt="Workout photo" loading="lazy">`}</div>`;
+let picked=null,preview='';
+function newPost(){if(!assets)return say('Uploading is available only to the app owner and invited editors.');if(!P){say('Sign up first.');go('Profile');return}
+if(posting)return say('Still uploading your last post.');if(SO.media.length>=20)return say('Delete an old post first (20 maximum).');const g=$('#gallery');g.value='';g.click()}
+function closeSheet(){$('#sheet').hidden=true;$('#sheet').innerHTML='';if(preview)URL.revokeObjectURL(preview);preview='';picked=null}
+function pick(file){const video=file.type.startsWith('video/');if(video&&!['video/mp4','video/webm'].includes(file.type))return say('Use an MP4 or WebM video.');if(video&&file.size>32*1048576)return say('Video is over 32 MB. Trim it first.');
+closeSheet();picked=file;preview=URL.createObjectURL(file);const el=$('#sheet');el.hidden=false;
+el.innerHTML=`<div class="shead"><button data-a="cancel" aria-label="Close">✕</button><b>${video?'New reel':'New post'}</b><button class="go" data-a="send">Share</button></div>
+<div class="stage">${video?`<video src="${preview}" controls playsinline autoplay muted loop></video>`:`<img src="${preview}" alt="Preview">`}</div>
+<input id="mc" maxlength="150" placeholder="Write a caption…" aria-label="Caption">
+<div class="note">${SO.public?'Anyone who can open this app can see this.':'Your profile is private, so others will not see this listed until you make it public.'}</div>
+<button class="btn alt" data-a="newpost">Choose another</button>`}
+async function addPost(){const file=picked,cap=$('#mc').value.trim();if(!file||posting)return;const video=file.type.startsWith('video/');
+posting=true;const btn=$('[data-a=send]');btn.disabled=true;btn.textContent='Sharing…';
+try{let blob=file;if(!video){const c=await shrink(file,1280);blob=await new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(),'image/jpeg',.85))}
+const up=await assets.upload(blob);SO.media.unshift({id:up.id,video,cap,date:today()});save('social',SO);if(picked===file)closeSheet();reelTab=false;opened=null;await pushShare();await loadPeople();say('Shared!');if(tab!='Feed')tab='Profile';render()}
+catch(e){say('Upload failed: '+(e?.message||'unreadable file'));if(btn.isConnected){btn.disabled=false;btn.textContent='Share'}}
+posting=false}
+function savePhoto(url){SO.photo=url;save('social',SO);const me=people?.find(p=>p.id==UID);if(me)me.photo=url;pushShare()}
+async function setPhoto(file){say('Updating photo…');try{
+const src=await new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=()=>no(Error('read'));f.readAsDataURL(file)});
+const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(Error('format'));i.src=src});
+const side=Math.min(img.naturalWidth,img.naturalHeight),c=document.createElement('canvas');c.width=c.height=160;
+c.getContext('2d').drawImage(img,(img.naturalWidth-side)/2,(img.naturalHeight-side)/2,side,side,0,0,160,160);
+savePhoto(c.toDataURL('image/jpeg',.8));say('Profile photo updated.');render()}
+catch(e){say(`Could not use that image (${String(e.message).slice(0,40)}). Try a JPG, PNG or a screenshot.`)}}
+let looking=false,I={};
+const PIECE={"Idli":40,"Dosa (plain)":90,"Roti / phulka":35,"Paratha (plain)":80,"Samosa":60,"Omelette (2 egg)":110,"Almonds":1.2,"Mango":200,"Papaya":150,"Pomegranate":200,"Watermelon":300,"Bread (brown)":30,"Egg, whole boiled":50,"Egg white":33,"Chapati":40,"Banana":110,"Apple":180,"Guava":100,"Orange":130};
+async function addFood(){const typed=$('#fn').value.trim().slice(0,60),amount=num($('#fg').value),unit=$('#fu').value,size=num($('#fs').value)||1,day=date,meal=slot;
+if(!typed)return say('Type a food name.');if(!amount||amount>(unit=='pc'?50:5000))return say('Enter a sensible amount.');if(looking)return;
+const key=typed.toLowerCase(),find=o=>Object.keys(o).find(k=>k.toLowerCase()==key),info=()=>Object.hasOwn(I,key)?I[key]:{};
+const put=(name,n,piece)=>{const g=unit=='pc'?amount*piece*size:amount,qty=unit=='pc'?`${amount} ${size<1?'small':size>1?'large':'medium'} pc`:unit=='ml'?`${amount} ml`:'';
+(days[day]||(days[day]=blank())).food.push({...mk(name,r(g),n),meal,...(qty?{qty}:{})});save('day-'+day,days[day]);say(`Added ${name}, ${r(n[0]*g/100)} kcal`);if($('#fn'))$('#fn').value='';if(tab=='Today')render()};
+const k=find(F),c=find(C),n=k?F[k]:c?C[c]:null,piece=k?PIECE[k]:info().piece,label=k||info().label||typed;
+if(n&&(unit!='pc'||piece))return put(label,n,piece);
+if(k&&unit=='pc')return say(`${k} is not counted in pieces. Choose grams.`);
+manual={name:typed,unit,amount};say('Not in the food list. Enter its nutrition below.');if(tab=='Today')render();return}
+let ME=null;
+const signedIn=()=>!!ME;
+function showMenu(ask){const el=$('#menu');el.hidden=false;
+const items=ask?[['logout','Yes, log out','bad'],['closemenu','Cancel']]:[['mi|edit','✏️ Edit profile'],['mi|photo','📷 Change profile photo'],['mi|progress','📈 My progress'],['mi|meals','🍱 Saved meals'],['mi|privacy',`🔒 Privacy: ${SO.public?'Public':'Private'}`],['mi|out','↪ Log out','bad']];
+el.innerHTML=`<button class="shade" data-a="closemenu" aria-label="Close menu"></button><div class="drawer" role="menu">${ask?'<div class="note">Log out on this device? You will need your password to get back in. A public profile stays public.</div>':''}${items.map(([k,label,c])=>{const[a,i]=k.split('|');return`<button role="menuitem" class="${c||''}" data-a="${a}" data-i="${i||''}">${label}</button>`}).join('')}</div>`}
+const hideMenu=()=>{$('#menu').hidden=true;$('#menu').innerHTML=''};
+let su=false,forgot=false,recovery='',busyAuth=false;
+const digits=v=>String(v).replace(/\D/g,'');
+const field=(id,label,type,extra='')=>`<div class="row"><label style="flex-basis:100%">${label}<input id="${id}" type="${type}" ${extra}></label></div>`;
+const showBox='<label><input type="checkbox" id="showpw">Show password</label>';
+function authPage(){const head=t=>`<div style="text-align:center;padding:18px 0 6px"><div style="font-size:44px" aria-hidden="true">🏋️</div><h2>GYMVERSE</h2><div class="note">${t}</div></div>`;
+if(recovery)return head('Save your recovery code')+`<div class="big" style="text-align:center;margin:12px 0">${recovery}</div><div class="note">Write it down or take a screenshot now. It is shown only once, and it is the only way to reset a forgotten password.</div><button class="btn wide" data-a="saved">I have saved it</button>`;
+if(su)return head('Create your account')+field('au','Username','text','maxlength="30" autocomplete="off"')+field('am','Mobile number (optional)','tel','maxlength="16"')+field('ap','Password (6 characters or more)','password','maxlength="64" autocomplete="new-password"')+field('ac','Confirm password','password','maxlength="64" autocomplete="new-password"')+showBox+'<button class="btn wide" data-a="create">Create account</button><button class="btn alt wide" data-a="su" data-i="">I already have an account</button>';
+if(forgot)return head('Reset your password')+field('al','Username or mobile number','text','maxlength="30" autocomplete="off"')+field('ar','Recovery code','text','maxlength="12" autocomplete="off"')+field('ap','New password','password','maxlength="64"')+showBox+'<button class="btn wide" data-a="reset">Reset password</button><button class="btn alt wide" data-a="forgot" data-i="">Back to log in</button>';
+return head('Log in to continue')+field('al','Username or mobile number','text','maxlength="30" autocomplete="username"')+field('ap','Password','password','maxlength="64" autocomplete="current-password"')+showBox+'<button class="btn wide" data-a="login">Log in</button><button class="btn alt wide" data-a="forgot" data-i="1">Forgot password?</button><div class="note" style="text-align:center;margin-top:12px">New here?</div><button class="btn alt wide" data-a="su" data-i="1">Sign up</button>'}
+async function auth(task){if(busyAuth)return;busyAuth=true;try{await task()}catch(e){say(e.message||'Something went wrong.')}busyAuth=false;render()}
+async function enter(u){ME=u;await bootData();}
+const manualForm=()=>`<div class="msg"><b>${esc(manual.name)}</b> is not in the food list. Enter its nutrition per 100 g (check the packet or a nutrition site).<div class="row"><label>kcal<input id="mk" type="number" min="0" step="any"></label><label>Protein g<input id="mp" type="number" min="0" step="any"></label><label>Carbs g<input id="mc" type="number" min="0" step="any"></label><label>Fat g<input id="mf" type="number" min="0" step="any"></label><label>Fibre g<input id="mb" type="number" min="0" step="any"></label>${manual.unit=='pc'?'<label>One piece weighs (g)<input id="mw" type="number" min="1" step="any"></label>':''}</div><div class="row"><button class="btn" data-a="savemanual">Save and add</button><button class="btn alt" data-a="cancelmanual">Cancel</button></div></div>`;
+const counts=p=>`<div class="stats"><div><b>${p.media.length}</b>Posts</div><div><b>${p.days.filter(d=>d.ex.length).length}</b>Workouts (7d)</div><div><b>${(people||[]).filter(o=>o.following.includes(p.id)).length}</b>Followers</div><div><b>${p.following.length}</b>Following</div></div>`;
+const D=()=>days[date]||blank(),saveDay=()=>save('day-'+date,D());
+async function loadDay(d){if(!days[d])days[d]={...blank(),...(await store.get('day-'+d)||{})}}
+const week=()=>[...Array(7)].map((_,i)=>{const d=new Date(today()+'T00:00:00Z');d.setUTCDate(d.getUTCDate()-6+i);return d.toISOString().slice(0,10)});
+
+function targets(){const p=P||{sex:'m',age:25,height:175,weight:75,activity:1.45,goal:-500};
+const bmr=10*p.weight+6.25*p.height-5*p.age+(p.sex=='m'?5:-161),tdee=bmr*p.activity;
+const k=r(Math.max(p.sex=='m'?1500:1200,tdee+ +p.goal)),pr=r(p.weight*1.6),fat=r(k*.25/9);
+return{tdee:r(tdee),k,list:[['Calories',k,'kcal'],['Protein',pr,'g'],['Carbs',r((k-pr*4-fat*9)/4),'g'],['Fat',fat,'g'],['Fibre',30,'g'],['Calcium',1000,'mg'],['Iron',p.sex=='m'?19:29,'mg'],['Vitamin A',p.sex=='m'?1000:840,'µg'],['Vitamin C',p.sex=='m'?80:65,'mg'],['Vitamin D',15,'µg'],['Vitamin B12',2.4,'µg']]}}
+const sum=list=>list.reduce((t,f)=>t.map((v,i)=>v+num(f.n[i])*f.g/100),Array(11).fill(0));
+const MEALS=['Breakfast','Lunch','Evening snack','Dinner'];
+const mealNow=()=>{const h=new Date().getHours();return MEALS[h<11?0:h<15?1:h<19?2:3]};
+let slot=mealNow();
+const mealOf=t=>/break|morning/i.test(t)?MEALS[0]:/lunch|afternoon/i.test(t)?MEALS[1]:/dinner|night|supper/i.test(t)?MEALS[3]:MEALS[2];
+const isGood=f=>!(/\b(fried|fries|chips|samosa|pizza|burger|cake|sweets?(?! potato| corn)|sugar|cola|soda|soft drink|biscuits?|cookies?|chocolate|ice ?cream|jalebi|gulab jamun|pakora|bhajji|vada|puri|maggi|noodles|ghee|oil|butter|mayonnaise|donut|pastry|beer|alcohol)\b/i.test(f.name)||(f.n[3]>=17&&f.n[1]<15&&f.n[4]<6));
+const mk=(name,g,n,img)=>({name,g,n:n||F[name],...(img?{img}:{})});
+const bars=(tot,t,a,b)=>t.slice(a,b).map((x,j)=>{const i=j+a,v=tot[i],pc=v/x[1]*100,limit=i==0||i==2||i==3,ok=limit?pc<=110:pc>=80;return`<div><div>${x[0]} <small class="note" style="display:inline">${+v.toFixed(1)} / ${x[1]} ${x[2]}</small> <small class="${ok?'good':'bad'}">${limit?(ok?'✓ OK':'▲ Over'):(ok?'✓ Good':'▼ Low')}</small></div><div class="bar"><i class="${ok?'ok':'over'}" style="width:${Math.min(100,pc)}%"></i></div></div>`}).join('');
+
+const views={
+Profile(){if(!P)return views.Settings();const mine={...myCard(),id:UID,following:SO.following},list=SO.media.filter(m=>!reelTab||m.video),open=SO.media.find(m=>m.id==opened);
+const head=`<div class="who"><button class="avabtn" data-a="photo" aria-label="Change profile photo">${ava(P.name,SO.photo).replace('class="ava"','class="ava lg"')}<i>📷</i></button><span><b>${esc(P.name)}</b><small>${esc(SO.bio)}</small></span><button class="dots" data-a="menu" aria-label="Menu">⋮</button></div>${counts(mine)}
+<div class="two"><button class="btn ${panel=='edit'?'':'alt'}" data-a="panel" data-i="edit">Edit profile</button><button class="btn ${panel=='progress'?'':'alt'}" data-a="panel" data-i="progress">My progress</button></div>`;
+if(panel=='progress')return head+views.Progress();
+if(panel=='edit')return head+`<h2>Login details</h2><div class="row"><label>Username<input id="lu" maxlength="30" value="${esc(ME?.username||P.name)}"></label><label>Mobile (private)<input id="lm" type="tel" maxlength="16" value="${esc(ME?.mobile||'')}"></label><button class="btn alt" data-a="savelogin">Save</button></div><h3>Change password</h3><div class="row"><label>Current password<input id="po" type="password" maxlength="64"></label><label>New password<input id="pq" type="password" maxlength="64"></label><button class="btn alt" data-a="changepw">Change</button></div><div class="row"><button class="btn alt" data-a="photo">${SO.photo?'Change':'Add'} profile photo</button>${SO.photo?'<button class="btn alt" data-a="nophoto">Remove photo</button>':''}</div>`+(DB?`<h2>Public profile</h2><div class="note">${SO.public?'Your profile is PUBLIC.':'Your profile is private.'} A public profile shows your name, photo, bio, level, posts, who you follow and this week's exercises to anyone who can open this app. Weight, age and sleep are never shown.</div>
+<div class="row"><label>Bio<input id="bio" maxlength="120" value="${esc(SO.bio)}"></label></div><label><input type="checkbox" id="sd" ${SO.diet?'checked':''}>Also show my daily calories and protein</label>
+<div class="row">${canWrite?`<button class="btn" data-a="publish">${SO.public?'Save changes':'Make public'}</button>${SO.public?'<button class="btn alt" data-a="hide">Make private</button>':''}`:'<div class="note">You have view-only access, so you cannot publish a profile or share.</div>'}</div>`:'')+views.Settings();
+return head+`<div class="ptabs"><button class="${reelTab?'':'on'}" data-a="ptab" data-i="">▦ Posts</button><button class="${reelTab?'on':''}" data-a="ptab" data-i="1">🎬 Reels</button></div>
+<div class="gallery">${list.map(m=>`<button data-a="open" data-i="${esc(m.id)}" aria-label="Open post">${m.video?`<video src="/_blob/${esc(m.id)}#t=0.1" muted playsinline preload="metadata"></video><span>▶</span>`:`<img src="/_blob/${esc(m.id)}" alt="">`}</button>`).join('')}<button class="add" data-a="newpost" aria-label="New post">＋</button></div>${open?media(mine,open):''}`},
+Feed(){if(!DB)return'<div class="card"><h2>Feed</h2><div class="note">Log in to see profiles.</div></div>';if(!people)return'<div class="card">Loading…</div>';
+const v=viewing&&people.find(p=>p.id==viewing);if(v)return`<button class="btn alt" data-a="view" data-i="" style="margin-top:12px">← Back</button><div class="card">${person(v)}<div>${esc(v.bio)}</div>${counts(v)}</div>${v.media.map(m=>media(v,m)).join('')}${v.days.map(d=>post(v,d)).join('')||'<div class="card">No activity this week.</div>'}`;
+const mine=people.filter(p=>p.id==UID||SO.following.includes(p.id));
+const posts=reels?people.flatMap(p=>p.media.filter(m=>m.video).map(m=>[m.date,media(p,m)])):mine.flatMap(p=>[...p.media.map(m=>[m.date,media(p,m)]),...p.days.map(d=>[d.date,post(p,d)])]);
+posts.sort((a,b)=>b[0].localeCompare(a[0]));
+return`<div class="chips"><button class="${reels?'':'on'}" data-a="reels" data-i="">Feed</button><button class="${reels?'on':''}" data-a="reels" data-i="1">🎬 Reels</button></div>`+(posts.slice(0,30).map(x=>x[1]).join('')||`<div class="card">${reels?'No reels yet.':'Your feed is empty. Follow someone below, or make your profile public.'}</div>`)+`<div class="card"><h2>Athletes</h2>${people.filter(p=>p.id!=UID).map(person).join('')||'<div class="note">No other public profiles yet.</div>'}</div>`},
+Progress(){const l=level();return`<h2>Level ${l.lv}</h2><div class="bar"><i style="width:${l.into}%"></i></div><div>${l.total} XP · 🔥 ${l.streak} day streak</div><div class="note">XP per day: food 10, workout 20, rest day 10, 2 L water 5, 7 h sleep 5.</div>
+<h2 style="margin-top:14px">Weekly report</h2>${reportRows(report())}`+views.Weight()},
+Plan(){return views['Diet plan']()},
+Today(){const d=D(),t=targets(),tot=sum(d.food),left=t.k-r(tot[0]);
+return`<div class="row"><label>Date<input type="date" id="date" value="${date}" max="${today()}"></label></div>
+<div class="ring" style="--p:${Math.min(100,tot[0]/t.k*100)};--c:${left<0?'var(--red)':'#30a46c'}"><div><span class="big">${Math.abs(left)}</span>kcal ${left<0?'over':'left'}</div></div><div class="note">${P?'':'Sample targets. Sign up to get yours.'}</div>
+${bars(tot,t.list,0,1)}<div class="grid">${bars(tot,t.list,1,5)}</div><details id="dv" ${openBox.dv?'open':''}><summary>Vitamins and minerals</summary><div class="grid">${bars(tot,t.list,5,11)}</div></details>
+<h2 style="margin-top:14px">Add food</h2><div class="chips" role="group" aria-label="Meal">${MEALS.map(m=>`<button class="${m==slot?'on':''}" data-a="slot" data-i="${m}">${m}</button>`).join('')}</div>
+<div class="row"><label style="flex-basis:100%">Food name, in any language<input id="fn" list="foodlist" maxlength="60" placeholder="idli, అన్నం, burakaya curry" autocomplete="off"><datalist id="foodlist">${[...Object.keys(F),...Object.keys(C)].map(n=>`<option value="${esc(n)}">`).join('')}</datalist></label></div>
+<div class="row"><label style="flex-basis:70px">Amount<input id="fg" type="number" min="0" step="any" value="100"></label><label style="flex-basis:90px">Unit<select id="fu"><option value="g">grams</option><option value="ml">ml</option><option value="pc">pieces</option></select></label><label id="fsw" style="flex-basis:90px" hidden>Size<select id="fs"><option value="0.75">small</option><option value="1" selected>medium</option><option value="1.3">large</option></select></label><button class="btn" data-a="add">Add</button></div>
+${manual?manualForm():''}
+<div class="chips"><button data-a="water">💧 +250 ml water (${+d.water} L)</button><button data-a="again">Repeat previous day</button></div>
+<details id="dm" ${openBox.dm?'open':''}><summary>Saved meals (${M.length})</summary>${M.map((m,i)=>`<div class="item"><div>${esc(m.name)}<small>${r(sum(m.food)[0])} kcal</small></div><button class="btn" data-a="usem" data-i="${i}">Add</button><button class="x" data-a="delm" data-i="${i}" aria-label="Delete">✕</button></div>`).join('')}<div class="row"><label>Save this day's food as a meal<input id="mn" maxlength="30" placeholder="My breakfast"></label><button class="btn alt" data-a="savem">Save</button></div></details>
+<h2 style="margin-top:14px">Eaten</h2>${[...MEALS,'Other'].map(m=>{const list=d.food.map((f,i)=>[f,i]).filter(([f])=>(MEALS.includes(f.meal)?f.meal:'Other')==m);if(!list.length&&m=='Other')return'';return`<h3>${m} · ${r(sum(list.map(x=>x[0]))[0])} kcal</h3>`+(list.map(([f,i])=>{const n=sum([f]);return`<div class="item">${/^data:image\/jpeg;base64,[\w+\/=]+$/.test(f.img||'')?`<img src="${f.img}" alt="">`:''}<div>${esc(f.name)} · ${f.qty?esc(f.qty)+' (≈'+r(f.g)+' g)':r(f.g)+' g'} <small class="tag ${isGood(f)?'good':'bad'}">${isGood(f)?'● Good choice':'● Limit this'}</small><small>${r(n[0])} kcal · P ${r(n[1])} · C ${r(n[2])} · F ${r(n[3])}</small></div><button class="x" data-a="delf" data-i="${i}" aria-label="Remove">✕</button></div>`}).join('')||'<div class="note">Nothing yet.</div>')}).join('')}<div class="note">Good or Limit is a simple guide: portion size matters too.</div>
+<div class="note">All nutrition figures are estimates.</div>`},
+'Diet plan'(){const all=sum(plan().flatMap(m=>m[1].map(x=>mk(...x))));return`<h2>${MP?'Your diet plan':'Sample cutting plan'}</h2><div class="note">${MP?`Saved ${esc(MP.date)}. ${esc(MP.notes)}`:'No whey. This is an example plan, about 2,200 kcal. Cooked weights, except oats.'}</div><div><b>${r(all[0])} kcal · ${r(all[1])} g protein per day</b></div>`+plan().map(([m,items],i)=>{const l=items.map(x=>mk(...x)),t=sum(l);return`<h3>${esc(m)} · ${r(t[0])} kcal · ${r(t[1])} g protein</h3>${l.map(f=>`<div class="item"><div>${esc(f.name)}</div><span>${r(f.g)} g</span></div>`).join('')}<button class="btn" data-a="meal" data-i="${i}">Log this meal</button>`}).join('')},
+Weight(){const k=Object.keys(W).sort(),v=k.map(x=>W[x]);let g='';
+if(v.length){const lo=Math.min(...v)-1,hi=Math.max(...v)+1,t0=Date.parse(k[0]),span=Date.parse(k[k.length-1])-t0||1;
+const pt=k.map((x,i)=>[40+(Date.parse(x)-t0)/span*540,20+(hi-v[i])/(hi-lo)*180]);
+g=`<svg viewBox="0 0 600 230" role="img" aria-label="Weight chart"><polyline points="${pt.join(' ')}" fill="none" stroke="#1d83ea" stroke-width="4"/>${pt.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="#1d83ea"/>`).join('')}<g fill="#8b929c" font-size="18"><text x="4" y="18">${hi.toFixed(1)}</text><text x="4" y="204">${lo.toFixed(1)}</text><text x="40" y="226">${k[0]}</text><text x="580" y="226" text-anchor="end">${k[k.length-1]}</text></g></svg>`}
+const ch=v.length>1?v[v.length-1]-v[0]:0;
+return`<h2>Weight tracker</h2>${v.length?`<div class="big">${v[v.length-1]} kg</div><div>${ch<0?'▼ Lost':ch>0?'▲ Gained':'Change'} ${Math.abs(ch).toFixed(1)} kg since ${k[0]}</div>`:'<div class="note">No weigh-ins yet.</div>'}${g}<div class="row"><label>Date<input type="date" id="wd" value="${today()}" max="${today()}"></label><label>Weight (kg)<input type="number" id="wv" step="0.1"></label><button class="btn" data-a="weigh">Save</button></div>${k.slice().reverse().slice(0,10).map(x=>`<div class="item"><div>${x}</div><span>${+W[x]} kg</span><button class="x" data-a="delw" data-i="${x}" aria-label="Remove">✕</button></div>`).join('')}`},
+Training(){const d=D();return`<h2>Last 7 days</h2><div class="week">${week().map(x=>{const y=days[x]||blank();return`<div class="${y.rest?'r':y.workouts.length?'w':''}">${x.slice(8)}<br>${y.rest?'REST':y.workouts.length?'LIFT':'–'}</div>`}).join('')}</div>
+<div class="row"><label>Date<input type="date" id="date" value="${date}" max="${today()}"></label><button class="btn alt" data-a="rest">${d.rest?'✓ Rest day':'Mark rest day'}</button></div>
+<h3>Log a workout</h3><div class="row"><label>Exercise<input id="ex" placeholder="Bench press" maxlength="60"></label><label>Sets<input id="es" type="number" value="3"></label><label>Reps<input id="er" type="number" value="10"></label><label>Weight (kg)<input id="ek" type="number" step="0.5" value="0"></label><button class="btn" data-a="work">Add</button></div>
+${d.workouts.map((w,i)=>`<div class="item"><div>${esc(w.name)}<small>${+w.sets} × ${+w.reps} @ ${+w.kg} kg</small></div><button class="x" data-a="delx" data-i="${i}" aria-label="Remove">✕</button></div>`).join('')}
+<h3>Strength progress</h3>${Object.values(L).map(e=>{const k=Object.keys(e.days).sort(),last=e.days[k[k.length-1]],best=Math.max(...k.map(x=>+e.days[x].kg));return`<div class="item"><div>${esc(e.name)}<small>Last ${esc(k[k.length-1])}: ${+last.sets} × ${+last.reps} @ ${+last.kg} kg</small></div><b>🏆 ${best} kg</b></div>`}).join('')||'<div class="note">Log a workout to see your last lift and personal best.</div>'}
+<h3>Recovery</h3><div class="row"><label>Sleep (hours)<input id="sl" type="number" step="0.5" value="${+d.sleep||''}"></label><label>Water (litres)<input id="wa" type="number" step="0.25" value="${+d.water||''}"></label><button class="btn" data-a="rec">Save</button></div>`},
+Settings(){const p=P||{name:ME?.username||'',age:'',sex:'m',height:'',weight:'',activity:1.45,goal:-500},o=(v,c,t)=>`<option value="${v}" ${v==c?'selected':''}>${t}</option>`;
+return`<h2>${P?'Your fighter card':'Create your fighter'}</h2>${P?`<div>Daily target <b>${targets().k} kcal</b> · maintenance about ${targets().tdee} kcal</div>`:''}
+<div class="row"><label>Fighter name<input id="pn" maxlength="30" value="${esc(p.name)}"></label><label>Age (18+)<input id="pa" type="number" value="${p.age}"></label><label>Sex<select id="ps">${o('m',p.sex,'Male')}${o('f',p.sex,'Female')}</select></label></div>
+<div class="row"><label>Height (cm)<input id="ph" type="number" value="${p.height}"></label><label>Weight (kg)<input id="pw" type="number" step="0.1" value="${p.weight}"></label></div>
+<div class="row"><label>Workout days per week<select id="pc">${[1.2,1.3,1.375,1.45,1.5,1.575,1.65,1.725].map((v,i)=>o(v,p.activity,i+(i==1?' day':' days'))).join('')}</select></label><label>Goal<select id="pg">${o(-500,p.goal,'Lose fat (−500)')}${o(0,p.goal,'Maintain')}${o(300,p.goal,'Gain muscle (+300)')}</select></label></div>
+<button class="btn" data-a="prof">${P?'Update':'Sign up'}</button><div class="note">No password needed. Targets are general estimates, not medical advice.</div>${P&&canWrite?`<h3>Share with trainer</h3><div class="note">${sharing?'Sharing is ON.':'Sharing is off.'} If on, the app owner and editors can see your fighter name and weekly report, including weight, calories, sleep and workouts.</div><button class="btn alt" data-a="share">${sharing?'Stop sharing':'Share my report'}</button>`:''}${trainer?`<h2 style="margin-top:16px">Trainer view</h2><button class="btn" data-a="team">Load member reports</button>${team?team.map(m=>`<h3>${esc(m.name)} · ${esc(m.date)}</h3>${reportRows(m.report||{})}`).join('')||'<div class="note">No member is sharing yet.</div>':''}`:''}`}};
+let openBox={};let verdict='',scanMsg='';const KEEP=['fn','fg','fu','fs','mn','mk','mp','mc','mf','mb','mw'];
+function render(){const kept=KEEP.map(id=>[id,$('#'+id)?.value]);for(const id of ['dv','dm'])if($('#'+id))openBox[id]=$('#'+id).open;
+const gate=!signedIn()||!!recovery;$('#nav').hidden=gate;$('#signup').hidden=gate;if(gate){$('#where').hidden=true;$('#view').className='card';const typed=['au','am','al','ap','ac','ar'].map(id=>[id,$('#'+id)?.value]);$('#view').innerHTML=authPage();for(const[id,v]of typed)if(v&&$('#'+id))$('#'+id).value=v;return}$('#where').hidden=false;
+$('#nav').innerHTML=TABS.map((t,i)=>`<button class="${t==tab?'on':''}" data-t="${t}"><span aria-hidden="true">${ICON[i]}</span>${t}</button>`+(i==1?'<button data-a="newpost" class="plus" aria-label="New post"><span>➕</span>Post</button>':'')).join('');$('#view').className=tab=='Feed'?'':'card';$('#view').innerHTML=views[tab]();
+for(const[id,v]of kept)if(v!=null&&$('#'+id))$('#'+id).value=v;if($('#fsw'))$('#fsw').hidden=$('#fu').value!='pc';
+const b=$('#signup');b.disabled=false;b.textContent=P?`${P.name} · LV ${level().lv} · 🔥${level().streak}`:'Sign up'}
+async function go(t){tab=t;viewing=null;render();if(t=='Training'||t=='Profile'){await Promise.all(week().map(loadDay));week().forEach(x=>track(x,days[x]))}if(t=='Feed'||t=='Profile')await loadPeople();if(tab==t)render()}
+
+async function shrink(file,max){const b=await createImageBitmap(file),s=Math.min(1,max/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*s;c.height=b.height*s;c.getContext('2d').drawImage(b,0,0,c.width,c.height);return c}
+
+const acts={
+menu(){showMenu();return false},
+closemenu(){hideMenu();return false},
+mi(i){if(i=='out'){showMenu(true);return false}hideMenu();if(i=='photo'){acts.photo();return false}
+if(i=='meals'){openBox.dm=true;go('Today').then(()=>{if($('#dm')){$('#dm').open=true;$('#dm').scrollIntoView()}});return false}
+panel=i=='progress'?'progress':'edit';opened=null},
+logout(){hideMenu();closeSheet();SG.call('POST','/api/logout').catch(()=>{});ME=null;P=null;panel='';forgot=false;su=false;scrollTo(0,0)},
+forgot(i){forgot=!!i;su=false},
+su(i){su=!!i;forgot=false},
+login(){const id=$('#al').value,pw=$('#ap').value;if(!id.trim()||!pw){say('Enter your username or mobile number and password.');return false}
+auth(async()=>{const j=await SG.call('POST','/api/login',{id,password:pw});await enter(j.user)});return false},
+saved(){recovery='';panel='';tab=P?'Today':'Profile';say(P?'Welcome back.':'Account created. Now add your body details.')},
+create(){const u=$('#au').value.trim(),m=$('#am').value,pw=$('#ap').value;if(pw.length<6){say('Password needs at least 6 characters.');return false}if(pw!==$('#ac').value){say('The two passwords do not match.');return false}
+auth(async()=>{const j=await SG.call('POST','/api/signup',{username:u,mobile:m,password:pw});recovery=j.recovery;su=false;await enter(j.user)});return false},
+reset(){const id=$('#al').value,code=$('#ar').value,pw=$('#ap').value;if(pw.length<6){say('New password needs at least 6 characters.');return false}
+auth(async()=>{const j=await SG.call('POST','/api/reset',{id,code,password:pw});recovery=j.recovery;forgot=false;await enter(j.user)});return false},
+changepw(){const old=$('#po').value,pw=$('#pq').value;if(pw.length<6){say('New password needs at least 6 characters.');return false}
+auth(async()=>{await SG.call('POST','/api/password',{old,password:pw});say('Password changed.');if($('#po'))$('#po').value=$('#pq').value=''});return false},
+savelogin(){const u=$('#lu').value,m=$('#lm').value;auth(async()=>{const j=await SG.call('POST','/api/account',{username:u,mobile:m});ME=j.user;say('Login details saved.')});return false},
+savemanual(){const g=id=>num($('#'+id).value),n=[g('mk'),g('mp'),g('mc'),g('mf'),g('mb'),0,0,0,0,0,0];if(!(n[0]>=0&&n[0]<=950)||n[1]+n[2]+n[3]>105)return say('Check the numbers. They are per 100 g.');
+const m=manual,piece=m.unit=='pc'?g('mw'):0;if(m.unit=='pc'&&!(piece>0))return say('Enter the weight of one piece in grams.');
+if(Object.keys(C).length>=200){const old=Object.keys(C)[0];delete C[old];delete I[old.toLowerCase()]}
+C[m.name]=n;I[m.name.toLowerCase()]={label:m.name,piece};save('foods',C);save('foodinfo',I);manual=null;addFood();return false},
+cancelmanual(){manual=null},
+
+slot(i){slot=i},
+camera(){const el=$('#cam');el.value='';el.click();return false},
+gal(){const el=$('#photo');el.value='';el.click();return false},
+photo(){const el=$('#pp');el.value='';el.click();return false},
+nophoto(){savePhoto('')},
+panel(i){panel=panel==i?'':i;opened=null},
+ptab(i){reelTab=!!i;opened=null},
+newpost(){newPost();return false},
+cancel(){closeSheet();return false},
+send(){addPost();return false},
+open(i){opened=opened==i?null:i},
+reels(i){reels=!!i},
+delpost(i){SO.media=SO.media.filter(m=>m.id!=i);save('social',SO);const me=people?.find(p=>p.id==UID);if(me)me.media=me.media.filter(m=>m.id!=i);pushShare().then(()=>assets.delete(i)).catch(()=>say('The file could not be deleted.'))},
+view(i){viewing=i||null;tab='Feed';scrollTo(0,0)},
+follow(i){const had=SO.following.includes(i);SO.following=had?SO.following.filter(x=>x!=i):[...SO.following,i];save('social',SO);const me=people?.find(p=>p.id==UID);if(me)me.following=SO.following;pushShare()},
+publish(){SO.bio=$('#bio').value.trim();SO.diet=$('#sd').checked;SO.public=true;save('social',SO);pushShare().then(loadPeople).then(render);say('Profile is public.')},
+hide(){DB.doc('profiles/'+UID).delete().then(()=>{SO.public=false;save('social',SO);people=(people||[]).filter(p=>p.id!=UID);say('Profile is private now.');render()}).catch(()=>say('Could not change it. Try again.'));return false},
+water(){D().water=Math.round((D().water+.25)*100)/100;saveDay()},
+again(){const to=date,p=new Date(to+'T00:00:00Z');p.setUTCDate(p.getUTCDate()-1);const from=p.toISOString().slice(0,10);
+loadDay(from).then(()=>{if(!days[from].food.length)return say('No food logged on '+from);(days[to]||(days[to]=blank())).food.push(...days[from].food.map(f=>({...f})));save('day-'+to,days[to]);say('Copied food from '+from);render()}).catch(()=>say('Could not load that day.'));return false},
+savem(){const name=$('#mn').value.trim();if(!name||!D().food.length)return say('Log some food and give the meal a name.');if(M.length>=12)return say('Delete a saved meal first.');M.push({name,food:D().food.map(({img,...f})=>f)});save('meals',M)},
+usem(i){D().food.push(...M[i].food.map(f=>({...f,meal:slot})));saveDay()},
+delm(i){M.splice(i,1);save('meals',M)},
+share(){if(sharing){DB.doc('shares/'+UID).delete().then(()=>{sharing=false;save('share',false);say('Sharing stopped and report removed.');render()}).catch(()=>say('Could not stop sharing. Try again.'))}else{sharing=true;save('share',true);pushShare();say('Sharing on.')}},
+team(){DB.collection('shares').get().then(q=>{team=q.docs.map(x=>{try{return JSON.parse(x.data().json)}catch{return null}}).filter(Boolean);render()}).catch(()=>say('Could not load reports.'));return false},
+add(){addFood();return false},
+keep(){D().food.push(...found.filter(f=>f.g).map((f,i)=>({...mk(f.name,f.g,f.n,i?'':thumb),meal:slot})));found=[];verdict='';scanMsg='';shot=null;if(shotURL)URL.revokeObjectURL(shotURL);shotURL='';saveDay()},
+delf(i){D().food.splice(i,1);saveDay()},
+meal(i){date=today();D().food.push(...plan()[i][1].map(x=>({...mk(...x),meal:mealOf(plan()[i][0])})));saveDay();say(plan()[i][0]+' logged for today.')},
+weigh(){const v=num($('#wv').value),d=$('#wd').value;if(v<30||v>300||!d)return say('Enter a date and a weight in kg.');W[d]=v;save('weights',W)},
+delw(d){delete W[d];save('weights',W)},
+rest(){D().rest=!D().rest;saveDay()},
+work(){const n=$('#ex').value.trim();if(!n)return say('Name the exercise.');D().workouts.push({name:n,sets:num($('#es').value),reps:num($('#er').value),kg:num($('#ek').value)});D().rest=false;saveDay()},
+delx(i){D().workouts.splice(i,1);saveDay()},
+rec(){D().sleep=num($('#sl').value);D().water=num($('#wa').value);saveDay();say('Recovery saved.')},
+prof(){const p={name:$('#pn').value.trim(),age:num($('#pa').value),sex:$('#ps').value,height:num($('#ph').value),weight:num($('#pw').value),activity:+$('#pc').value,goal:+$('#pg').value};
+if(!p.name||p.age<18||p.age>90||p.height<120||p.height>230||p.weight<35||p.weight>300)return say('Fill every field with real values. Age 18 or over.');
+P=p;save('profile',P);if(W[today()]!==p.weight){W[today()]=p.weight;save('weights',W)}say('Level up! Profile saved.');tab='Today'}};
+
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!ready)return;
+if(b.id=='signup'){panel=P?'progress':'';return go('Profile')}if(b.dataset.t)return go(b.dataset.t);
+const a=b.dataset.a;if(a&&acts[a](b.dataset.i)!==false)render()});
+document.addEventListener('keydown',e=>{if(e.key=='Enter'&&(e.target.id=='al'||e.target.id=='ap')&&$('[data-a=login]')){$('[data-a=login]').click();return}});
+document.addEventListener('change',async e=>{if(e.target.id=='showpw'){for(const id of ['ap','ac'])if($('#'+id))$('#'+id).type=e.target.checked?'text':'password';return}
+if(e.target.id=='fu'){$('#fsw').hidden=e.target.value!='pc';$('#fg').value=e.target.value=='pc'?1:100;return}
+if(e.target.id=='date'&&e.target.value){const d=e.target.value;try{await loadDay(d);date=d}catch{say('Could not load that day.')}render()}
+if(e.target.id=='gallery'){if(e.target.files[0])pick(e.target.files[0]);return}
+if(e.target.id=='cam'||e.target.id=='photo'){const f=e.target.files[0];if(f){shot=f;if(shotURL)URL.revokeObjectURL(shotURL);shotURL=URL.createObjectURL(f);found=[];verdict='';scanMsg='Photo ready. Add weights if you know them, then tap Analyse.';if(tab=='Today')render()}return}
+if(e.target.id=='pp'){if(e.target.files[0])setPhoto(e.target.files[0]);return}
+});
+
+async function bootData(){
+const t=window.SG;DB=t.DB;store=t.store;assets=t.assets;UID=ME.id;trainer=!!ME.admin;canWrite=true;
+$('#where').textContent='🔒 Your log is saved to your account on this server.';
+try{P=await store.get('profile');W=await store.get('weights')||{};MP=await store.get('plan');M=await store.get('meals')||[];C=await store.get('foods')||{};I=await store.get('foodinfo')||{};L=await store.get('lifts')||{};X=await store.get('xp')||{};sharing=!!(await store.get('share'));SO={...SO,...(await store.get('social')||{})};days={};await loadDay(date);ready=true;people=null;render();if(typeof loadPeople=='function')loadPeople().then(render)}
+catch(e){ready=true;$('#view').textContent='Could not load your data. Check the connection and reload.'}}
+(async()=>{ready=true;try{const j=await SG.call('GET','/api/me');if(j.user)await enter(j.user);else{ME=null}}catch(e){say(e.message)}render()})();
+</script>
+</body>
+</html>

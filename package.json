@@ -1,0 +1,1 @@
+{ "name": "gymverse", "version": "1.0.0", "private": true, "description": "Gym and diet tracker with accounts, feed and uploads. No dependencies.", "scripts": { "start": "node server.js" }, "engines": { "node": ">=22.5" } }
